@@ -1,0 +1,11 @@
+{
+  "scope": "Local model integration smoke, not an accuracy or reviewer study",
+  "model": "Qwen2.5-0.5B-Instruct GGUF Q4_K_M",
+  "server": "llama.cpp b13046",
+  "cases": 6,
+  "case_selection": "Six smallest hashed IDs in October\u2013December 2025 before benchmark deduplication; four most common training labels, no test labels supplied",
+  "outcomes": {
+    "manual_review": 6,
+    "local_model_unavailable_or_invalid_response": 1
+  }
+}

@@ -1,0 +1,9 @@
+.local/
+data/
+.venv/
+__pycache__/
+*.zip
+*.gguf
+*.log
+.env
+.env.*

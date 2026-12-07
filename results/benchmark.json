@@ -1,0 +1,190 @@
+{
+  "product": "Credit card",
+  "sample_sha256": "703aabf344dcbdedba7c4ebaa2b4bda14efd25dcdf16ed856fb33061de0b9090",
+  "split_rows": {
+    "train": 17115,
+    "validation": 8264,
+    "test": 8623
+  },
+  "split_dates": {
+    "train": [
+      "2025-01-01",
+      "2025-06-30"
+    ],
+    "validation": [
+      "2025-07-01",
+      "2025-09-30"
+    ],
+    "test": [
+      "2025-10-01",
+      "2025-12-31"
+    ]
+  },
+  "duplicates_removed": 1913,
+  "train_issue_count": 15,
+  "minimum_validation_acceptances": 50,
+  "target_agreement": 0.95,
+  "target_coverage_uplift": 0.1,
+  "operating_points": {
+    "0.95": {
+      "tfidf_logistic": {
+        "threshold": 0.9751403467323959,
+        "validation": {
+          "accepted": 1484,
+          "agreed": 1410,
+          "coverage": 0.17957405614714425,
+          "agreement": 0.9501347708894878,
+          "agreement_wilson95": [
+            0.9378515163552844,
+            0.9600936189140018
+          ]
+        },
+        "test": {
+          "accepted": 1646,
+          "agreed": 1570,
+          "coverage": 0.19088484286211296,
+          "agreement": 0.9538274605103281,
+          "agreement_wilson95": [
+            0.9425894248474933,
+            0.9629521300773725
+          ]
+        }
+      },
+      "evidence_router": {
+        "threshold": 0.9041138807450495,
+        "validation": {
+          "accepted": 1286,
+          "agreed": 1222,
+          "coverage": 0.15561471442400773,
+          "agreement": 0.9502332814930016,
+          "agreement_wilson95": [
+            0.9369492204001929,
+            0.9608355360758186
+          ]
+        },
+        "test": {
+          "accepted": 1498,
+          "agreed": 1437,
+          "coverage": 0.1737214426533689,
+          "agreement": 0.959279038718291,
+          "agreement_wilson95": [
+            0.9480396852500447,
+            0.9681688745272904
+          ]
+        }
+      },
+      "test_coverage_difference": -0.017163400208744056,
+      "test_coverage_diff_day_bootstrap95": [
+        -0.021943267819347072,
+        -0.012520070147667848
+      ],
+      "target_met": false
+    },
+    "0.9": {
+      "tfidf_logistic": {
+        "threshold": 0.9115978214662743,
+        "validation": {
+          "accepted": 2622,
+          "agreed": 2360,
+          "coverage": 0.31727976766698934,
+          "agreement": 0.9000762776506483,
+          "agreement_wilson95": [
+            0.8880054220442374,
+            0.9109765549340089
+          ]
+        },
+        "test": {
+          "accepted": 2804,
+          "agreed": 2567,
+          "coverage": 0.32517685260350226,
+          "agreement": 0.9154778887303852,
+          "agreement_wilson95": [
+            0.9046048300848293,
+            0.9252141017072137
+          ]
+        }
+      },
+      "evidence_router": {
+        "threshold": 0.739670256931061,
+        "validation": {
+          "accepted": 2844,
+          "agreed": 2560,
+          "coverage": 0.3441432720232333,
+          "agreement": 0.90014064697609,
+          "agreement_wilson95": [
+            0.8885763465283011,
+            0.9106254464473876
+          ]
+        },
+        "test": {
+          "accepted": 3022,
+          "agreed": 2760,
+          "coverage": 0.3504580772353009,
+          "agreement": 0.913302448709464,
+          "agreement_wilson95": [
+            0.9027378342909135,
+            0.9228176463896846
+          ]
+        }
+      },
+      "test_coverage_difference": 0.025281224631798677,
+      "test_coverage_diff_day_bootstrap95": [
+        0.02033246087226159,
+        0.030284463346387357
+      ]
+    },
+    "0.85": {
+      "tfidf_logistic": {
+        "threshold": 0.7875318031571918,
+        "validation": {
+          "accepted": 3905,
+          "agreed": 3320,
+          "coverage": 0.4725314617618587,
+          "agreement": 0.8501920614596671,
+          "agreement_wilson95": [
+            0.8386546774345003,
+            0.8610411349469913
+          ]
+        },
+        "test": {
+          "accepted": 4170,
+          "agreed": 3581,
+          "coverage": 0.48359039777339674,
+          "agreement": 0.8587529976019185,
+          "agreement_wilson95": [
+            0.8478518198052036,
+            0.8689938077825248
+          ]
+        }
+      },
+      "evidence_router": {
+        "threshold": 0.6023413850017703,
+        "validation": {
+          "accepted": 4002,
+          "agreed": 3402,
+          "coverage": 0.48426911907066794,
+          "agreement": 0.8500749625187406,
+          "agreement_wilson95": [
+            0.8386789493881405,
+            0.8607995568892645
+          ]
+        },
+        "test": {
+          "accepted": 4250,
+          "agreed": 3651,
+          "coverage": 0.4928679113997449,
+          "agreement": 0.8590588235294118,
+          "agreement_wilson95": [
+            0.8482730109230051,
+            0.8691961353874255
+          ]
+        }
+      },
+      "test_coverage_difference": 0.00927751362634814,
+      "test_coverage_diff_day_bootstrap95": [
+        0.004306980002165245,
+        0.014229516927433308
+      ]
+    }
+  }
+}
