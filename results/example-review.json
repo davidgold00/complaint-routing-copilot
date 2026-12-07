@@ -1,0 +1,42 @@
+{
+  "scope": "Fictional intake; one end-to-end example, not an evaluation",
+  "local_model": "Qwen2.5-1.5B-Instruct GGUF Q4_K_M (llama.cpp b13046)",
+  "card": {
+    "status": "manual_review",
+    "candidates": [
+      {
+        "route": "Problem with a purchase shown on your statement",
+        "model_support_terms": [
+          "charge",
+          "dispute",
+          "merchant"
+        ]
+      },
+      {
+        "route": "Incorrect information on your report",
+        "model_support_terms": [
+          "charge",
+          "dispute"
+        ]
+      },
+      {
+        "route": "Fees or interest",
+        "model_support_terms": [
+          "charge",
+          "merchant"
+        ]
+      }
+    ],
+    "next_step": "Verify the issue, choose a specialist route or request clarification. No route is assigned.",
+    "suggested_clarification": "Is the reported issue a purchase the customer does not recognize, a duplicate charge, or a merchant dispute?",
+    "local_evidence_check": {
+      "status": "suggested_for_review",
+      "route": "Problem with a purchase shown on your statement",
+      "evidence_span": {
+        "start": 0,
+        "end": 51
+      }
+    },
+    "offset_basis": "scrubbed narrative, zero-based"
+  }
+}

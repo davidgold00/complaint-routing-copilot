@@ -1,0 +1,41 @@
+{
+  "scope": "Exploratory reviewer shortlist, not autonomous routing",
+  "sample_sha256": "703aabf344dcbdedba7c4ebaa2b4bda14efd25dcdf16ed856fb33061de0b9090",
+  "train_rows": 17115,
+  "test_rows": 8623,
+  "route_menu_size": 15,
+  "test_date_min": "2025-10-01",
+  "test_date_max": "2025-12-31",
+  "by_shortlist_size": {
+    "1": {
+      "model_matches": 5681,
+      "frequency_matches": 2600,
+      "model_label_recall": 0.6588194363910472,
+      "frequency_label_recall": 0.3015191928563145,
+      "difference_day_bootstrap95": [
+        0.34372130684767854,
+        0.3704472436450722
+      ]
+    },
+    "2": {
+      "model_matches": 6996,
+      "frequency_matches": 3614,
+      "model_label_recall": 0.8113185666241447,
+      "frequency_label_recall": 0.41911167807027716,
+      "difference_day_bootstrap95": [
+        0.3791085196163585,
+        0.40519136095115815
+      ]
+    },
+    "3": {
+      "model_matches": 7628,
+      "frequency_matches": 4674,
+      "model_label_recall": 0.884610924272295,
+      "frequency_label_recall": 0.54203873361939,
+      "difference_day_bootstrap95": [
+        0.3292793503811436,
+        0.35661799839219194
+      ]
+    }
+  }
+}

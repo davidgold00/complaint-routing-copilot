@@ -1,30 +1,65 @@
 # Complaint Routing Copilot
 
-**Which credit-card complaints can get a suggested specialist route, and which still need people to triage them?** A wrong route wastes reviewer time. This project measures how much manual triage a selective text model might handle without mistaking confidence for correctness.
+**A complaint may mention a payment, a fee, and a disputed charge in the same paragraph. The intake decision is which team should see it first.**
 
-## Result: keep human triage as the default
+Complaint Routing Copilot turns credit-card complaint text into a short, evidence-backed review card. A customer operations lead can estimate queue workload, and an intake analyst can inspect three likely routes instead of starting with a 15-label taxonomy. The analyst still owns the decision. The tool never opens a ticket, sends a complaint, or contacts a customer.
 
-On **8,623** real held-out complaints from October–December 2025, both policies passed the 95% point-agreement target among cases they selected. The added evidence gate **reduced**, rather than increased, coverage.
+On 8,623 held-out complaints, the **three-label ML shortlist included the recorded issue in 88.5% of cases**, versus **54.2%** for always showing the three most common issues. That's a better place to start a human review, not permission to route automatically.
 
-| Policy at the 95% validation target | Suggested cases | Coverage of held-out cases | Agreement with recorded labels |
-| --- | ---: | ---: | ---: |
-| Word and character TF-IDF + logistic regression | 1,646 | 19.1% | 95.4% |
-| Two-model agreement + evidence check | 1,498 | 17.4% | 95.9% |
+> **Release decision: assist review, don’t automate routing.** A stricter evidence gate did not beat the simpler classifier on coverage. The workbench instead gives reviewers a shortlist to inspect, with a separate test of whether the recorded issue appears in that list.
 
-The difference was **−1.72 percentage points** of coverage (paired day-bootstrap 95% interval: −2.19 to −1.25 pp), missing the prespecified **+10 pp** goal. At a separately reported 90% validation threshold, the evidence policy covered 2.53 pp more, but the achieved agreement was only 91.3%. That's a different tradeoff, not a pass. [Aggregate results](results/benchmark.json).
+## What changed the decision
 
-The benchmark used 34,002 unique records across train, validation, and test. Labels reflect the consumer's reported issue, not an independently verified specialist route. The intervals describe this archive replay, not a production queue. The next step is to independently label a sample and measure review accuracy and time before automating any routing.
+| Question | Test on 8,623 held-out CFPB complaints | Decision |
+| --- | --- | --- |
+| Can a high-confidence policy suggest one route at scale? | At the 95% label-agreement target, coverage fell from **19.1%** with TF-IDF logistic regression to **17.4%** with the two-model evidence gate. Both exceeded 95% agreement among accepted cases. | Keep single-route automation off. The stricter policy missed the +10 percentage point coverage goal. |
+| Can ML narrow down the list an analyst reviews? | **7,628 of 8,623** recorded issues were in the ML top three versus **4,674** for the three most frequent training labels (**+34.3 pp**, paired day-bootstrap 95% interval: +32.9 to +35.7). | Use the shortlist as a review aid. This does not measure review time or specialist-routing accuracy. |
+| Does a local language model add reliable evidence? | The original six-case test abstained on every real intake. A later, larger local model returned an exact evidence pointer on one fictional intake. Neither test measures accuracy or time saved. | Optional evidence check only. It cannot rank, add, or assign routes. |
 
-## How the workflow works
+For the single-route gate, the coverage difference was **−1.72 percentage points** (paired day-bootstrap 95% interval: −2.19 to −1.25). [Strict-gate results](results/benchmark.json) · [Shortlist results](results/shortlist.json) · [Local-model smoke test](results/local-review-smoke.json)
 
-1. **Read the narrative locally.** Remove direct email/URL patterns, digits, and redaction markers before fitting. This is a limited scrubber, not a guarantee of anonymity; don't export individual records.
-2. **Score and compare routes.** A word/character text classifier provides the baseline. The evidence policy checks agreement with a second classifier and points the reviewer to specific supporting words.
-3. **Abstain when needed.** Thresholds come from earlier dates. Unless the release gate is met, replay remains manual-first. Neither path writes to an actual ticketing system.
-4. **Optional local model.** A separate reviewer accepts proposed route labels, asks a local LLM for a route and exact evidence, and returns character offsets or abstains. It is not part of the held-out benchmark and does not override it. It is a review prototype, not proof of reviewer value.
+## Three tools, three different jobs
 
-## Run from the archive
+| How it helps | What runs | What comes out |
+| --- | --- | --- |
+| **Plan the queue** | Replay arithmetic from observed coverage and mismatches at the 95%, 90%, and 85% validation targets. | What fraction would and wouldn’t get a single-route suggestion if historical rates repeated. These are scenarios, not staffing or savings forecasts. |
+| **Review an intake** | A model trained on earlier archived credit-card narratives ranks three labels. Model-supporting words give the analyst a place to look. | A ranked menu, a targeted clarification question, and a human decision. Very short or empty intakes return a clarification request. |
+| **Check text evidence** | An opt-in local LLM sees only the scrubbed narrative and the model’s shortlisted labels. A strict check accepts only an allowed label and an exact, unique span. | A text pointer for inspection or an abstention. Exact quotation does not establish that the evidence supports the right route. |
 
-Use Python 3.12. [CFPB’s historical narratives archive](https://www.consumerfinance.gov/foia-requests/foia-electronic-reading-room/cfpb-consumer-complaint-database-narratives-archive/) contains the original archived records; the live structured bulk file does not contain the narrative column.
+## Try it
+
+**Inspect workload first.** No model or external service required.
+
+```sh
+python planner.py --volume 1000
+```
+
+At historical test rates, the stricter policy would give roughly **174** single-route suggestions per 1,000 complaints versus **191** for the simpler one. The portfolio decision is not to reduce human staffing. It is to test a shortlist inside the existing human workflow.
+
+**Run a real model on a fictional intake.** Start with the archive setup below, then run:
+
+```sh
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python workbench.py fit .local/credit-card-2025.csv
+printf '%s' 'I found a charge from a merchant I do not recognize, and the bank did not resolve my dispute.' | python workbench.py review
+```
+
+In the [recorded fictional example](results/example-review.json), the card put a disputed purchase first, pointed to “charge,” “dispute,” and “merchant,” and asked the analyst to distinguish an unrecognized transaction from a duplicate charge or merchant dispute. The optional local model returned an exact text span. The card still said manual review. Neither the text nor a ticket is saved. Use `--ai` on the review command for an optional second look with a compatible loopback chat-completions server. The shipped adapter targets `127.0.0.1:18085` and returns offsets, not raw quotes. Only load a model cache generated by the local `fit` command.
+
+For optional local inference, start a compatible server in a separate terminal. For example:
+
+```sh
+llama-server -m /path/to/model.gguf --host 127.0.0.1 --port 18085 --alias local-qwen
+```
+
+Then add `--ai` to the same review command. If the server is off, the model does not return exact evidence, or the evidence is ambiguous, the card remains a manual review. No cloud key is needed and the planner and ML shortlist do not depend on an LLM.
+
+## Data, limits, and reproduction
+
+The benchmark uses **34,002 unique records** drawn from the [CFPB historical narratives archive](https://www.consumerfinance.gov/foia-requests/foia-electronic-reading-room/cfpb-consumer-complaint-database-narratives-archive/), split into January–June training, July–September validation, and October–December 2025 test. The current CFPB bulk download does not contain narratives. The labels are issues consumers selected, not independently verified routing outcomes. This is one product, one historical year, and an opt-in archive. The shortlist is an exploratory audit on the same holdout, not an independent replication.
+
+For a human trial, compare the 15-label menu with the three-candidate card on counterbalanced cases, with an independently adjudicated route. Measure analyst time and correct routes. Keep the LLM only if adding it to that same card improves one without worsening the other. No trial or savings estimate is claimed.
+
+Use Python 3.12. Archive downloads are about 415 MiB. Files and model caches stay in `.local/`; no complaint text or per-complaint IDs are published.
 
 ```sh
 python -m venv .venv
@@ -38,6 +73,4 @@ OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python benchmark.py .local/credit-card-
 python -m unittest -v
 ```
 
-The download is roughly 420 MiB. Only aggregate metrics are published. Use a current, controlled copy of the archive for model experiments and keep local copies untracked. [Protocol and limits](PROTOCOL.md).
-
-To try the optional offline reviewer, run a compatible local chat-completions server on loopback only, without exposing the server to the network. The example uses `llama-server -m /path/to/model.gguf --host 127.0.0.1 --port 18085 --alias local-qwen`. Pipe one JSON object with a fictional `narrative` and an array of candidate `routes` to `python local_review.py`. The response contains status, an allowed route if any, and zero-based offsets into the input rather than the text. A literal string check is not a semantic review; inspect any suggestion before acting. The [six-case local model smoke test](results/local-review-smoke.json) sent all six archive cases to manual review. It confirms the conservative fallback runs, not that the LLM improves routing. Reproduce the smoke test with `python smoke_local_model.py .local/credit-card-2025.csv` while the local server is running.
+[Evaluation protocol](PROTOCOL.md) · [Local reviewer](local_review.py)
