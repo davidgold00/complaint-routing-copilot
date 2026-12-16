@@ -1,0 +1,19 @@
+{
+  "scope": "Question suggestions only; no independent dispositions or actual follow-ups",
+  "sample_sha256": "703aabf344dcbdedba7c4ebaa2b4bda14efd25dcdf16ed856fb33061de0b9090",
+  "test_cases": 8623,
+  "short_intakes_in_both_arms": 0,
+  "static_prompts_on_eligible_intakes": 8623,
+  "adaptive_prompts_on_eligible_intakes": 295,
+  "adaptive_outcomes": {
+    "closure-or-fee": 41,
+    "fee-or-charge": 58,
+    "fee-or-payment": 82,
+    "investigation-or-charge": 22,
+    "no_supported_close_pair": 1271,
+    "one_route_leads": 7057,
+    "payment-or-charge": 34,
+    "report-or-charge": 14,
+    "report-or-payment": 44
+  }
+}

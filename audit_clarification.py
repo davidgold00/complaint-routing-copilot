@@ -1,6 +1,7 @@
 """Audit question frequency on the frozen archive; not a routing outcome test."""
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 
@@ -41,4 +42,7 @@ if __name__ == "__main__":
     if cached["schema"] != SCHEMA:
         p.error("Unsupported cache format; rebuild locally")
     (_, _, test), _ = load(args.sample)
-    print(json.dumps(audit(cached["model"], test), indent=2))
+    result = audit(cached["model"], test)
+    with args.sample.open("rb") as stream:
+        result["sample_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+    print(json.dumps(result, indent=2))
