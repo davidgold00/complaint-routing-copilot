@@ -21,7 +21,8 @@ def summarize(rows):
         pairs[case][arm] = (frozenset(gold), asked, route)
     if not pairs:
         raise ValueError("At least one matched case is required")
-    stats = {arm: dict(asked=0, unresolved=0, correct=0, wrong=0) for arm in ARMS}
+    stats = {arm: dict(asked=0, unresolved=0, correct=0, wrong=0,
+                       unresolved_with_supported_route=0, correct_abstentions=0) for arm in ARMS}
     for pair in pairs.values():
         if set(pair) != set(ARMS) or pair["static"][0] != pair["adaptive"][0]:
             raise ValueError("Each case needs both arms and identical gold routes")
@@ -29,6 +30,8 @@ def summarize(rows):
             gold, asked, route = pair[arm]
             stats[arm]["asked"] += asked
             stats[arm]["unresolved"] += route is None
+            stats[arm]["unresolved_with_supported_route"] += route is None and bool(gold)
+            stats[arm]["correct_abstentions"] += route is None and not gold
             stats[arm]["correct"] += (route in gold if gold else route is None)
             stats[arm]["wrong"] += route is not None and route not in gold
     base, new = (stats[arm] for arm in ARMS)

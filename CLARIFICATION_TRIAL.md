@@ -8,6 +8,16 @@ probabilities or proven thresholds. A reviewer can skip the question if the
 narrative already answers it. The optional local text check is unchanged and
 does not choose a question or a route.
 
+## Check feasibility before the full trial
+
+Use a separate pilot on the actual masked excerpts. Record how many qualify
+for an adaptive prompt, how often that prompt has a usable answer in the
+withheld text, and the static unresolved rate. If all improvement must come
+from those follow-ups, even a perfect conversion cannot reach a 20% reduction
+when the share of all pilot cases with usable adaptive answers is less than
+one fifth of the static unresolved rate. This is a planning bound, not a
+model result; prompt suppression and reviewer behavior can also change outcomes.
+
 ## How to test the decision
 
 1. Freeze the question bank, gates, eligibility rules and analysis before
@@ -33,7 +43,8 @@ does not choose a question or a route.
 4. Primary target: at least 20% fewer unresolved cases relative to the static
    benchmark, with no increase in questions asked or wrong routes and no drop
    in correct dispositions. Use paired uncertainty intervals and report
-   actual counts, including correct abstentions. The CLI returns point
+   actual counts, including correct abstentions and open cases where the independent
+   review supports a route. These categories partition unresolved cases. The CLI returns point
    estimates only, not statistical evidence. This replay tests review with
    available evidence, not live reply rates, service time or savings.
 
