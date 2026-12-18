@@ -11,6 +11,7 @@ import numpy as np
 
 from benchmark import SAFE, day_ci, load, models
 from build_sample import scrub
+from clarification import choose_question
 from local_review import review as ai_review
 
 SCHEMA = "human-review-1"
@@ -31,11 +32,12 @@ REVIEW_QUESTIONS = {
 
 
 
-def candidates(model, text):
+def candidates(model, text, *, with_scores=False):
     """Rank a small menu and point to model-supporting words, not verified facts."""
     features = model[0].transform([text]).tocsr()[0]
     word = dict(model[0].transformer_list)["word"]
-    idx = np.argsort(-model[1].predict_proba(features)[0], kind="stable")[:3]
+    probs = model[1].predict_proba(features)[0]
+    idx = np.argsort(-probs, kind="stable")[:3]
     allow = {j: token for token, j in word.vocabulary_.items() if token in SAFE}
     cards = []
     for c in idx:
@@ -45,6 +47,8 @@ def candidates(model, text):
                           if j in allow and beta[j] * v > 0), reverse=True)[:3]
         cards.append({"route": str(model.classes_[c]),
                       "model_support_terms": [token for _, token in support]})
+        if with_scores:
+            cards[-1]["model_score"] = float(probs[c])
     return cards
 
 
@@ -88,15 +92,19 @@ def fit(sample, out, cache):
     print(json.dumps(result,indent=2))
 
 
-def make_card(text, model, ai=None):
+def make_card(text, model, ai=None, *, policy="adaptive", already_clear=False):
+    if policy not in {"adaptive", "static"}:
+        raise ValueError("Unknown clarification policy")
     clean=scrub(text)
     action="manual_review"
     if len(clean.split())<8:
         return {"status":action,"reason":"insufficient_narrative","candidates":[],"next_step":"Request a clearer account of the issue."}
-    ranked=candidates(model,clean)
-    card={"status":action,"candidates":ranked,
+    ranked=candidates(model,clean,with_scores=True)
+    card={"status":action,"candidates":[{k:v for k,v in r.items() if k != "model_score"} for r in ranked],
           "next_step":"Verify the issue, choose a specialist route or request clarification. No route is assigned."}
-    if ranked:
+    if policy == "adaptive":
+        card["clarification"] = choose_question(ranked, already_clear=already_clear)
+    elif ranked:
         card["suggested_clarification"] = REVIEW_QUESTIONS.get(
             ranked[0]["route"], "What is the main issue the customer wants resolved?")
     if ai:
@@ -114,6 +122,9 @@ def main():
     q.add_argument("--cache",type=Path,default=Path(".local/workbench.joblib"))
     r=sub.add_parser("review",help="Read one narrative from standard input; send no tickets")
     r.add_argument("--cache",type=Path,default=Path(".local/workbench.joblib"))
+    r.add_argument("--policy",choices=("adaptive","static"),default="adaptive",
+                   help="Compare adaptive clarification with the original static prompt")
+    r.add_argument("--already-clear",action="store_true",help="Skip adaptive follow-up when the issue is already clear")
     r.add_argument("--ai",action="store_true",help="Opt in to a local-only LLM evidence check")
     r.add_argument("--model",default="local-qwen")
     args=p.parse_args()
@@ -126,7 +137,8 @@ def main():
     if model["schema"]!=SCHEMA:
         p.error("Unsupported cache format; rebuild locally.")
     helper=(lambda text,routes:ai_review(text,routes,"http://127.0.0.1:18085/v1/chat/completions",args.model)) if args.ai else None
-    print(json.dumps(make_card(sys.stdin.read(8000),model["model"],helper),indent=2))
+    print(json.dumps(make_card(sys.stdin.read(8000),model["model"],helper,policy=args.policy,
+                                    already_clear=args.already_clear),indent=2))
 
 
 if __name__=="__main__":
