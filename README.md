@@ -38,6 +38,12 @@ python planner.py --volume 1000
 
 At historical test rates, the stricter policy would give roughly **174** single-route suggestions per 1,000 complaints versus **191** for the simpler one. Both counts are hypothetical. All 1,000 cases still go to human review.
 
+## Research extension: ask a question only when it could help
+
+The [adaptive clarification experiment](https://github.com/davidgold00/complaint-routing-copilot/pull/1) compares a static question with a single targeted question when two plausible routes are close and a vetted question exists. On the same 8,623 archived complaints, the adaptive policy suggested a question for **295 (3.4%)**, versus 8,623 under the static prompt policy. In 1,271 cases there was no supported close pair; in 7,057 one route led.
+
+This measures question suggestions, not questions an analyst actually asked, customer responses, resolved cases, or better routing. The workbench on this branch is unchanged. The draft includes a [feasibility check and independent reviewer trial design](https://github.com/davidgold00/complaint-routing-copilot/blob/12031499716d89f16f608c7d61a75bca34d217ed/CLARIFICATION_TRIAL.md) for testing whether fewer cases remain unresolved without more wrong routes. [Aggregate audit](https://github.com/davidgold00/complaint-routing-copilot/blob/12031499716d89f16f608c7d61a75bca34d217ed/results/clarification-audit.json)
+
 ## Generate a review card locally
 
 **Run the trained classifier on a fictional intake.** Complete the [archive setup](#data-limits-and-reproduction) below, then run:
